@@ -1,0 +1,1 @@
+Run a small bakery: daily production, sales, sellers, debts and expenses.
