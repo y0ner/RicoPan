@@ -1,5 +1,6 @@
 import React from 'react'
 import { useRicoPan } from '../context/RicoPanContext'
+import { modoLocal, supabase } from '../supabaseClient'
 
 export default function Sidebar() {
   const { 
@@ -9,8 +10,26 @@ export default function Sidebar() {
     setActiveTab, 
     todayVentas, 
     setViewingVenta,
-    handleLogout 
+    handleLogout,
+    confirm
   } = useRicoPan()
+
+  const handleReiniciarDemo = async () => {
+    setIsMenuOpen(false)
+    const confirmado = await confirm(
+      '¿Deseas restaurar los datos de prueba iniciales? Se perderán los cambios guardados en este dispositivo.',
+      {
+        title: 'Restaurar datos de prueba',
+        confirmText: 'Sí, restaurar',
+        cancelText: 'Cancelar',
+        type: 'warning'
+      }
+    )
+    if (confirmado) {
+      supabase.reiniciarDemo()
+      window.location.reload()
+    }
+  }
 
   return (
     <>
@@ -133,16 +152,28 @@ export default function Sidebar() {
           </nav>
         </div>
 
-        {/* Botón Salir */}
-        <button 
-          onClick={() => { setIsMenuOpen(false); handleLogout(); }}
-          className="w-full flex items-center justify-start space-x-3 py-3 px-3 rounded-xl text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-all font-semibold cursor-pointer text-sm border border-transparent hover:border-rose-100 text-left"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.25}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
-          <span>Cerrar Sesión</span>
-        </button>
+        {/* Botón Salir / Restaurar demo */}
+        {modoLocal ? (
+          <button
+            onClick={handleReiniciarDemo}
+            className="w-full flex items-center justify-start space-x-3 py-3 px-3 rounded-xl text-amber-700 hover:bg-amber-50 hover:text-amber-800 transition-all font-semibold cursor-pointer text-sm border border-transparent hover:border-amber-100 text-left"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.25}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Restaurar datos de prueba</span>
+          </button>
+        ) : (
+          <button 
+            onClick={() => { setIsMenuOpen(false); handleLogout(); }}
+            className="w-full flex items-center justify-start space-x-3 py-3 px-3 rounded-xl text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-all font-semibold cursor-pointer text-sm border border-transparent hover:border-rose-100 text-left"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.25}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            <span>Cerrar Sesión</span>
+          </button>
+        )}
       </div>
     </>
   )
