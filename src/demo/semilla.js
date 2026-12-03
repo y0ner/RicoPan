@@ -194,6 +194,43 @@ const timestampLocal = (fechaBase, hora, minuto, segundo = 0) =>
     segundo
   ).toISOString()
 
+// Ventana local válida para eventos de hoy: entre las 06:00 (o 05:00 si es antes
+// de las 07:00) y al menos 1 minuto antes de `hoy`, sin pasar de medianoche.
+const calcularVentanaHoy = (hoy) => {
+  const y = hoy.getFullYear()
+  const m = hoy.getMonth()
+  const d = hoy.getDate()
+  const inicioDiaMs = new Date(y, m, d, 0, 0, 0, 0).getTime()
+  const cincoAmMs = new Date(y, m, d, 5, 0, 0, 0).getTime()
+  const seisAmMs = new Date(y, m, d, 6, 0, 0, 0).getTime()
+  const sieteAmMs = new Date(y, m, d, 7, 0, 0, 0).getTime()
+  const finTardeMs = new Date(y, m, d, 19, 0, 0, 0).getTime()
+  const limitePrevioMs = hoy.getTime() - 60_000
+
+  if (hoy.getTime() >= sieteAmMs) {
+    return {
+      inicioMs: seisAmMs,
+      finMs: Math.min(limitePrevioMs, finTardeMs)
+    }
+  }
+  if (hoy.getTime() >= cincoAmMs + 60_000) {
+    return {
+      inicioMs: cincoAmMs,
+      finMs: limitePrevioMs
+    }
+  }
+  return {
+    inicioMs: inicioDiaMs,
+    finMs: Math.max(inicioDiaMs, limitePrevioMs)
+  }
+}
+
+const timestampEnVentana = ({ inicioMs, finMs }, fraccion) => {
+  const f = Math.min(1, Math.max(0, fraccion))
+  const ms = Math.floor((inicioMs + f * (finMs - inicioMs)) / 1000) * 1000
+  return new Date(Math.max(inicioMs, Math.min(finMs, ms))).toISOString()
+}
+
 // Generador determinista Mulberry32 para que la misma fecha produzca siempre los mismos datos
 const crearGenerador = (semilla) => {
   let estado = semilla >>> 0
@@ -254,6 +291,7 @@ export function crearSemilla(hoy = new Date()) {
   const fechaInicio = restarDias(hoy, 13)
   const creacionCatalogoISO = timestampLocal(fechaInicio, 7, 0)
   const fechaHoyStr = fechaISO(hoy)
+  const ventanaHoy = calcularVentanaHoy(hoy)
 
   const vendedores = VENDEDORES_BASE.map(v => ({
     id: v.id,
@@ -282,6 +320,9 @@ export function crearSemilla(hoy = new Date()) {
 
   const gastos = PLANTILLA_GASTOS.map((g, idx) => {
     const fechaGasto = restarDias(hoy, g.diasAtras)
+    const createdAt = g.diasAtras === 0
+      ? timestampEnVentana(ventanaHoy, 0.42)
+      : timestampLocal(fechaGasto, g.hora, 15 + idx)
     return {
       id: uuidFijo('a004', idx + 1),
       proveedor: g.proveedor,
@@ -289,7 +330,7 @@ export function crearSemilla(hoy = new Date()) {
       monto: g.monto,
       fecha: fechaISO(fechaGasto),
       estado: g.estado,
-      created_at: timestampLocal(fechaGasto, g.hora, 15 + idx)
+      created_at: createdAt
     }
   })
 
@@ -342,7 +383,7 @@ export function crearSemilla(hoy = new Date()) {
     if (esHoy) {
       // Carlos ya liquidó su planilla hoy; Luz Marina y Andrés tienen entrega matutina pendiente
       const planillaCarlos = construirEntregasYPlanilla(rand, esDomingo)
-      const tsCarlos = timestampLocal(fechaDia, 14, 30)
+      const tsCarlos = timestampEnVentana(ventanaHoy, 0.85)
       vendedor_transactions.push({
         id: `tx_${fechaCompacta}_${String(txIdx++).padStart(2, '0')}`,
         vendedor_id: vendedores[0].id,
@@ -357,7 +398,7 @@ export function crearSemilla(hoy = new Date()) {
 
       for (let vIdx = 1; vIdx < vendedores.length; vIdx++) {
         const { entregas } = construirEntregasYPlanilla(rand, esDomingo)
-        const tsDel = timestampLocal(fechaDia, 6, 15 + vIdx * 15)
+        const tsDel = timestampEnVentana(ventanaHoy, vIdx === 1 ? 0.06 : 0.13)
         vendedor_deliveries.push({
           id: `del_${fechaCompacta}_${String(delIdx++).padStart(2, '0')}`,
           vendedor_id: vendedores[vIdx].id,
@@ -408,10 +449,21 @@ export function crearSemilla(hoy = new Date()) {
 
       const unidades = items.reduce((acc, item) => acc + item.qty, 0)
       const total = items.reduce((acc, item) => acc + item.precio * item.qty, 0)
-      // Horas de mayor a menor dentro del día para quedar ordenadas más reciente arriba
-      const hora = 17 - f * 2
-      const minuto = enteroEntre(rand, 5, 45)
-      const tsVenta = timestampLocal(fechaDia, Math.max(7, hora), minuto)
+      let tsVenta
+      if (esHoy) {
+        // Repartir en bandas descendentes dentro de la ventana válida de hoy
+        const anchoBanda = (0.96 - 0.15) / numFacturas
+        const bandaMax = 0.96 - f * anchoBanda
+        const bandaMin = bandaMax - anchoBanda
+        const margen = anchoBanda * 0.15
+        const fraccion = bandaMin + margen + rand() * (bandaMax - bandaMin - 2 * margen)
+        tsVenta = timestampEnVentana(ventanaHoy, fraccion)
+      } else {
+        // Horas de mayor a menor dentro del día para quedar ordenadas más reciente arriba
+        const hora = 17 - f * 2
+        const minuto = enteroEntre(rand, 5, 45)
+        tsVenta = timestampLocal(fechaDia, Math.max(7, hora), minuto)
+      }
 
       ventas_casa.push({
         id: `venta_${fechaCompacta}_${String(ventaIdx++).padStart(2, '0')}`,
@@ -434,6 +486,9 @@ export function crearSemilla(hoy = new Date()) {
         const vendedor = esHoy ? vendedores[0] : vendedores[(diasAtras + d) % vendedores.length]
         const despachado = esDomingo ? enteroEntre(rand, 8, 16) : enteroEntre(rand, 12, 30)
         const devuelto = enteroEntre(rand, 0, Math.floor(despachado * 0.15))
+        const createdAt = esHoy
+          ? timestampEnVentana(ventanaHoy, 0.75 - (d / Math.max(1, filasDelDia - 1)) * 0.45)
+          : timestampLocal(fechaDia, 15 - d, 20)
         ventas_diarias.push({
           id: uuidFijo('a005', ventaDiariaIdx++),
           vendedor_id: vendedor.id,
@@ -441,7 +496,7 @@ export function crearSemilla(hoy = new Date()) {
           cantidad_despachada: despachado,
           cantidad_devuelta: devuelto,
           fecha: fechaStr,
-          created_at: timestampLocal(fechaDia, 15 - d, 20)
+          created_at: createdAt
         })
       }
     }
@@ -459,7 +514,9 @@ export function crearSemilla(hoy = new Date()) {
   const vendedor_abonos_deuda = movimientosDeuda.map((m, idx) => {
     const fechaMov = restarDias(hoy, m.diasAtras)
     const fechaStr = fechaISO(fechaMov)
-    const tsMov = timestampLocal(fechaMov, m.hora, 15)
+    const tsMov = m.diasAtras === 0
+      ? timestampEnVentana(ventanaHoy, 0.6)
+      : timestampLocal(fechaMov, m.hora, 15)
     return {
       id: `abono_${fechaStr.replace(/-/g, '')}_${String(idx + 1).padStart(2, '0')}`,
       vendedor_id: vendedores[m.vendedorIdx].id,
@@ -484,7 +541,7 @@ export function crearSemilla(hoy = new Date()) {
     }
   }
 
-  const tsDeudas = timestampLocal(hoy, 16, 0)
+  const tsDeudas = timestampEnVentana(ventanaHoy, 1)
   const vendedor_deudas = vendedores.map(v => ({
     vendedor_id: v.id,
     saldo: saldosCalculados[v.id],

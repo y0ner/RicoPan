@@ -404,4 +404,85 @@ describe('crearSemilla', () => {
     expect(calcularBalanceHoy(new Date(2026, 11, 3, 12, 0, 0))).toBeGreaterThan(0)
     expect(calcularBalanceHoy(new Date(2026, 11, 6, 12, 0, 0))).toBeGreaterThan(0)
   })
+
+  it('mantiene todas las fechas-hora de hoy <= hoy y al menos 3 ventas_casa a las 09:30 y 06:10', () => {
+    const casos = [
+      {
+        hoy: new Date(2026, 11, 3, 9, 30, 0),
+        inicioEsperado: new Date(2026, 11, 3, 6, 0, 0)
+      },
+      {
+        hoy: new Date(2026, 11, 3, 6, 10, 0),
+        inicioEsperado: new Date(2026, 11, 3, 5, 0, 0)
+      }
+    ]
+
+    for (const { hoy, inicioEsperado } of casos) {
+      const primera = crearSemilla(new Date(hoy.getTime()))
+      const segunda = crearSemilla(new Date(hoy.getTime()))
+      expect(primera).toEqual(segunda)
+
+      const hoyLocalStr = fechaLocalEsperada(hoy)
+      const limitePrevioMs = hoy.getTime() - 60_000
+      const camposFechaHora = ['timestamp', 'created_at', 'updated_at']
+      let marcasHoyEncontradas = 0
+
+      for (const filas of Object.values(primera.tablas)) {
+        for (const fila of filas) {
+          for (const campo of camposFechaHora) {
+            if (!fila[campo]) continue
+            const fecha = new Date(fila[campo])
+            expect(Number.isNaN(fecha.getTime())).toBe(false)
+            expect(fecha.getTime()).toBeLessThanOrEqual(hoy.getTime())
+
+            const esRegistroDeHoy = fila.fecha === hoyLocalStr || fechaLocalEsperada(fecha) === hoyLocalStr
+            if (esRegistroDeHoy) {
+              marcasHoyEncontradas++
+              expect(fechaLocalEsperada(fecha)).toBe(hoyLocalStr)
+              expect(fecha.getTime()).toBeGreaterThanOrEqual(inicioEsperado.getTime())
+              expect(fecha.getTime()).toBeLessThanOrEqual(limitePrevioMs)
+            }
+          }
+        }
+      }
+
+      expect(marcasHoyEncontradas).toBeGreaterThanOrEqual(10)
+
+      const ventasHoy = primera.tablas.ventas_casa.filter(v => v.fecha === hoyLocalStr)
+      expect(ventasHoy.length).toBeGreaterThanOrEqual(3)
+      for (let i = 1; i < ventasHoy.length; i++) {
+        expect(new Date(ventasHoy[i - 1].timestamp).getTime()).toBeGreaterThanOrEqual(
+          new Date(ventasHoy[i].timestamp).getTime()
+        )
+      }
+
+      const ventasHoyCache = JSON.parse(primera.claves.ricopan_ventas_hoy)
+      expect(ventasHoyCache.length).toBeGreaterThanOrEqual(3)
+      for (const venta of ventasHoyCache) {
+        expect(new Date(venta.timestamp).getTime()).toBeLessThanOrEqual(limitePrevioMs)
+      }
+    }
+  })
+
+  it('no genera fechas futuras ni falla con poco tiempo transcurrido cerca de las 05:05 o medianoche', () => {
+    for (const hoy of [new Date(2026, 11, 3, 5, 5, 0), new Date(2026, 11, 3, 0, 5, 0)]) {
+      const s = crearSemilla(hoy)
+      const hoyLocalStr = fechaLocalEsperada(hoy)
+      const ventasHoy = s.tablas.ventas_casa.filter(v => v.fecha === hoyLocalStr)
+      expect(ventasHoy.length).toBeGreaterThanOrEqual(3)
+
+      for (const filas of Object.values(s.tablas)) {
+        for (const fila of filas) {
+          for (const campo of ['timestamp', 'created_at', 'updated_at']) {
+            if (!fila[campo]) continue
+            const d = new Date(fila[campo])
+            expect(d.getTime()).toBeLessThanOrEqual(hoy.getTime())
+            if (fila.fecha === hoyLocalStr) {
+              expect(fechaLocalEsperada(d)).toBe(hoyLocalStr)
+            }
+          }
+        }
+      }
+    }
+  })
 })
