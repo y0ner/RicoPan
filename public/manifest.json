@@ -1,0 +1,37 @@
+{
+  "short_name": "RicoPan",
+  "name": "RicoPan - Control de Panadería",
+  "description": "Sistema de gestión familiar para inventarios, ventas diarias y proveedores de la panadería RicoPan.",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "background_color": "#fffbeb",
+  "theme_color": "#d97706",
+  "display": "standalone",
+  "orientation": "portrait"
+}

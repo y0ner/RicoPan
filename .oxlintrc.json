@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "react-perf", "import", "jsdoc", "oxc"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "no-use-before-define": "error",
+    "no-unused-vars": "warn",
+    "no-debugger": "error",
+    "no-alert": "warn",
+    "no-console": "off",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/hook-use-state": "error",
+    "react/no-direct-mutation-state": "error",
+    "react/no-unstable-nested-components": "error",
+    "react/display-name": "warn",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "react/jsx-key": "error"
+  },
+  "settings": {
+    "react": {
+      "version": "19"
+    }
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "node_modules/**",
+    "public/sw.js"
+  ]
+}
