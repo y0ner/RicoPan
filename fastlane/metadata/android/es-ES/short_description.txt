@@ -1,0 +1,1 @@
+Controla tu panadería: producción, ventas, vendedores, deudas y gastos.

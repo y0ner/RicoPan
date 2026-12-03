@@ -1,0 +1,16 @@
+RicoPan is a simple, offline-first app to manage a small bakery right from your phone. Designed to replace paper notebooks, it covers daily production, counter sales, street sellers, debts and expenses in one place.
+
+Public demo mode:
+This release opens immediately with a fictitious sample bakery (14 breads with real photos, 3 sellers and two weeks of activity) stored only on your device. You can add, edit or reset everything anytime using "Restore sample data" from the menu.
+
+Main features:
+- Business report: daily net balance, home and seller revenue, expenses, units sold, expense-to-sales ratio and date selector.
+- Home sales & invoices: count bread sales with photos, filter by price tier, compare seller and storefront prices, and save itemized invoices.
+- Today's sales: inspect every invoice recorded during the day with timestamp and item breakdown.
+- Daily production: count packages produced per bread, export or share a formatted PDF report via Android's share sheet, and view weekly production averages plus top 5 breads.
+- Deliveries, returns & debts: record morning seller deliveries by price tier, settle evening returns, manage payments and loans with up-to-date balances, and browse the full Ledger history.
+- Bread catalog: add, edit or remove breads with photos from the camera or gallery and an interactive square cropper.
+- Expenses & suppliers: log supply purchases as paid or pending, view purchase history and manage expense categories.
+
+Privacy and permissions:
+All data stays in local storage on your phone with no account, analytics or internet required. The app only declares the INTERNET permission for optional self-hosted Supabase sync if you compile your own instance.

@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RicoPan · La libreta de la panadería, en el celular</title>
+<meta name="description" content="RicoPan lleva las cuentas de una panadería de barrio: producción, entregas a vendedores, deudas, ventas y gastos. App Android sin internet ni cuentas. Código abierto (MIT).">
+<meta name="theme-color" content="#F8FAFC">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RicoPan · La libreta de la panadería, en el celular">
+<meta property="og:description" content="Producción, vendedores, deudas, ventas y gastos de una panadería de barrio. App Android sin internet. Código abierto.">
+<meta property="og:image" content="https://ricopan.vercel.app/img/og.png">
+<meta property="og:url" content="https://ricopan.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/kalam-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Kalam";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/kalam-400-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Kalam";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/kalam-400-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Kalam";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/kalam-700-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Kalam";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/kalam-700-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:400 900;font-display:swap;src:url("/fonts/schibsted-grotesk-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:400 900;font-display:swap;src:url("/fonts/schibsted-grotesk-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
+
+/* Una hoja de cuaderno cuadriculado: cuadros de 24px, margen rojo, esfero azul para lo escrito a mano y naranja RicoPan para la única acción. */
+:root{
+  --paper:#F8FAFC; --grid:rgba(96,128,190,.17); --grid-strong:rgba(96,128,190,.32);
+  --ink:#1F2D6B; --ink-2:#4A5470; --pencil:#5B6378; --red:#C83C3C; --margin:#E0605E;
+  --orange:#C2410C; --orange-hi:#E8590C; --hl:rgba(255,176,92,.55);
+  --phone:#17171A;
+  --hand:"Kalam","Segoe Print","Bradley Hand",cursive;
+  --sans:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mx:max(14px,calc((100vw - 1180px)/2)); --gap:40px;
+  --cell:24px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-color:var(--ink-2) var(--paper)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (max-width:600px){:root{--gap:28px}}
+body{margin:0;color:var(--ink);font:400 17px/1.5 var(--sans);-webkit-font-smoothing:antialiased;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:var(--cell) var(--cell);background-position:-1px -1px}
+::selection{background:var(--hl);color:var(--ink)}
+input,textarea{caret-color:var(--orange)}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1.5px}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{text-wrap:balance}
+:focus-visible{outline:2.5px solid var(--ink);outline-offset:3px;border-radius:6px}
+
+/* La hoja: margen rojo a la izquierda en toda la página */
+.sheet{position:relative;overflow-x:clip}
+.sheet::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--mx) + 6px);width:2px;background:var(--margin);opacity:.85;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;padding-left:calc(var(--mx) + var(--gap));padding-right:max(var(--mx),env(safe-area-inset-right,0px))}
+
+.hand{font-family:var(--hand)}
+.num{font-variant-numeric:tabular-nums lining-nums}
+
+/* Encabezado de la hoja */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:2px solid var(--grid-strong)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 26px/1 var(--hand);color:var(--orange)}
+.logo img{width:32px;height:32px;border-radius:8px}
+.links{display:flex;gap:22px;margin-left:auto;font-size:15px;font-weight:600;color:var(--ink-2)}
+.links a{text-decoration:none;padding:6px 0}
+.links a:hover{color:var(--ink);text-decoration:underline}
+.lang{display:flex;gap:2px;font:700 14px/1 var(--sans)}
+.lang button{all:unset;cursor:pointer;padding:8px 9px;border-radius:6px;color:var(--pencil)}
+.lang button[aria-pressed="true"]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--orange-hi)}
+.lang button:focus-visible{outline:2.5px solid var(--ink)}
+@media (max-width:760px){.links{display:none}.lang{margin-left:auto}}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:12px;font:700 17px/1 var(--sans);text-decoration:none;background:var(--orange);color:#fff;
+  box-shadow:0 1px 2px rgba(120,40,6,.3),0 10px 22px -8px rgba(194,65,12,.55);transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s cubic-bezier(.16,1,.3,1),background-color .2s}
+.btn:hover{transform:translateY(-2px);background:#B23A0A;box-shadow:0 2px 4px rgba(120,40,6,.3),0 16px 28px -10px rgba(194,65,12,.6)}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 2px rgba(120,40,6,.3),0 6px 14px -8px rgba(194,65,12,.5)}
+.btn svg,.ink-link svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ink-link{display:inline-flex;align-items:center;gap:8px;min-height:52px;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--grid-strong)}
+.ink-link:hover{text-decoration-color:var(--ink)}
+
+/* Primera vista */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:24px 48px;padding-top:48px;padding-bottom:96px;align-items:start}
+.hero h1{font:700 clamp(54px,7.4vw,96px)/1 var(--hand);letter-spacing:-.02em;color:var(--ink);margin-top:-6px}
+.lead{font-size:clamp(18px,1.55vw,20px);line-height:1.5;color:var(--ink-2);max-width:34em;margin-top:24px}
+.lead b{color:var(--ink);font-weight:700;background:linear-gradient(transparent 58%,var(--hl) 58%,var(--hl) 92%,transparent 92%)}
+
+.cuenta{margin-top:24px;max-width:560px;font:400 clamp(22px,2.2vw,27px)/48px var(--hand);color:var(--ink)}
+.cuenta .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1.5px solid rgba(31,45,107,.14)}
+.cuenta .row span:last-child{white-space:nowrap}
+.cuenta .menos{color:var(--red)}
+.cuenta .total{font-weight:700;border-bottom:0;position:relative}
+.cuenta .total .amt{position:relative;display:inline-block}
+.cuenta .total svg{position:absolute;left:-6px;right:-6px;bottom:-2px;width:calc(100% + 12px);height:14px;overflow:visible}
+.cuenta .total svg path{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.cuenta .src{display:block;font:400 14px/24px var(--sans);color:var(--pencil);margin-top:4px}
+
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin-top:24px}
+.btn .two{display:flex;flex-direction:column;gap:4px;text-align:left}
+.btn .two small{font:600 13px/1 var(--sans);opacity:.9}
+.btn.big{min-height:60px}
+.meta{margin-top:16px;font-size:14.5px;font-weight:600;color:var(--pencil);display:flex;flex-wrap:wrap;gap:4px 18px}
+
+.stage{position:relative;justify-self:center;width:min(100%,340px);margin-top:12px}
+.phone{position:relative;border-radius:40px;padding:9px;background:var(--phone);transform:rotate(2.5deg);
+  box-shadow:0 2px 3px rgba(20,24,48,.25),0 28px 50px -18px rgba(20,24,48,.45),0 0 0 1px rgba(255,255,255,.06) inset}
+.phone img{border-radius:31px;width:100%;height:auto;aspect-ratio:540/1199;background:#fff}
+.nota{position:absolute;left:-200px;top:96px;width:200px;font:700 22px/1.15 var(--hand);color:var(--red);transform:rotate(-6deg);z-index:2}
+.nota svg{display:block;width:120px;height:74px;margin:6px 0 0 70px;overflow:visible}
+.nota svg path{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:980px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:24px;padding-bottom:72px}
+  .stage{width:min(78%,300px);margin-top:36px}
+  .nota{position:relative;left:auto;top:auto;width:auto;margin:0 0 -8px 8px;font-size:21px;transform:rotate(-4deg)}
+  .nota svg{width:96px;height:58px;margin:2px 0 0 120px}
+}
+@media (max-width:520px){
+  .stage{width:78%;justify-self:center}
+
+}
+
+/* Animación única: la cuenta se escribe y el total se subraya */
+@media (prefers-reduced-motion:no-preference){
+  .js .cuenta .row{animation:escribir .7s cubic-bezier(.16,1,.3,1) both}
+  .js .cuenta .row:nth-child(1){animation-delay:.15s}
+  .js .cuenta .row:nth-child(2){animation-delay:.45s}
+  .js .cuenta .row:nth-child(3){animation-delay:.75s}
+  .js .cuenta .row:nth-child(4){animation-delay:1.05s}
+  .js .cuenta .total path{stroke-dasharray:1;stroke-dashoffset:1;animation:trazo .5s cubic-bezier(.16,1,.3,1) forwards}
+  .js .cuenta .total path:nth-of-type(1){animation-delay:1.55s}
+  .js .cuenta .total path:nth-of-type(2){animation-delay:1.8s}
+  .js .nota{animation:aparecer .6s cubic-bezier(.16,1,.3,1) 2.1s both}
+  .js .nota path{stroke-dasharray:1;stroke-dashoffset:1;animation:trazo .6s cubic-bezier(.16,1,.3,1) 2.2s forwards}
+}
+@keyframes escribir{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes trazo{to{stroke-dashoffset:0}}
+@keyframes aparecer{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:blur(0)}}
+
+/* Secciones */
+section{padding-block:96px}
+.head{max-width:680px;margin-bottom:48px}
+.head h2{font:700 clamp(36px,4.4vw,56px)/1.05 var(--hand);color:var(--ink);letter-spacing:-.01em}
+.head p{margin-top:16px;font-size:18px;color:var(--ink-2);max-width:60ch}
+.rule{border:0;height:0;margin:0;border-top:2px dashed var(--grid-strong)}
+
+/* El día del vendedor: una sola línea de esfero */
+.dia{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.dia::before{content:"";position:absolute;left:8px;right:8px;top:47px;height:3px;border-radius:2px;background:var(--ink)}
+.paso{position:relative;min-width:0;display:flex;flex-direction:column;gap:12px}
+.paso .cuando{font:700 24px/24px var(--hand);color:var(--ink);height:24px}
+.paso .punto{width:18px;height:18px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);margin:4px 0 10px}
+.paso h3{font:700 19px/1.25 var(--sans);color:var(--ink)}
+.paso p{font-size:15.5px;color:var(--ink-2)}
+.paso .mini{margin-top:auto;padding-top:12px}
+.mini img{width:100%;max-width:210px;border-radius:18px;border:6px solid var(--phone);background:#fff;box-shadow:0 18px 30px -18px rgba(20,24,48,.5);aspect-ratio:540/1199}
+@media (max-width:900px){
+  .dia{grid-template-columns:1fr;gap:40px;padding-left:40px}
+  .dia::before{left:7px;right:auto;top:8px;bottom:8px;width:3px;height:auto}
+  .paso .punto{position:absolute;left:-41px;top:3px;margin:0}
+  .paso{display:grid;grid-template-columns:minmax(0,1fr) 150px;grid-template-rows:auto 1fr;column-gap:20px;row-gap:8px;align-content:start}
+  .paso .cuando{display:none}
+  .paso h3::before{content:attr(data-when) "\00a0· ";font:700 22px/1 var(--hand);color:var(--ink)}
+  .paso h3,.paso p{grid-column:1}
+  .paso .mini{grid-column:2;grid-row:1/3;padding-top:0}
+}
+@media (max-width:460px){.paso{grid-template-columns:minmax(0,1fr) 112px}}
+
+/* Antes / ahora: tachones */
+.antes{border-top:2px solid var(--ink);list-style:none;margin:0;padding:0}
+.antes li{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:8px 40px;padding:18px 0;border-bottom:1.5px solid rgba(31,45,107,.14);align-items:baseline}
+.antes ol{list-style:none;margin:0;padding:0}
+.tachado{font:400 23px/1.3 var(--hand);color:var(--pencil);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2.5px}
+.ahora b{display:block;font:700 18px/1.3 var(--sans);color:var(--ink)}
+.ahora span{display:block;margin-top:4px;font-size:16px;color:var(--ink-2)}
+.leyenda{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;font:700 13px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--pencil);padding-bottom:12px}
+@media (max-width:720px){.antes li,.leyenda{grid-template-columns:1fr;gap:6px}.leyenda span:last-child{display:none}}
+
+/* Lista de precios */
+.precios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px}
+.cat h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font:700 30px/48px var(--hand);color:var(--ink);border-bottom:2px solid var(--ink)}
+.cat h3 small{font:600 14px/1 var(--sans);color:var(--pencil)}
+.cat ul{list-style:none;margin:0;padding:0}
+.cat li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:14px;min-height:72px;padding:8px 0;border-bottom:1.5px solid rgba(31,45,107,.14)}
+.cat li img{width:48px;height:48px;border-radius:10px;object-fit:cover}
+.cat li span{font-size:16.5px;line-height:1.2;font-weight:600;color:var(--ink);min-width:0}
+.cat li em{font:400 20px/1 var(--hand);color:var(--ink-2);font-style:normal;white-space:nowrap}
+.creditos{margin-top:24px;font-size:14px;color:var(--pencil)}
+@media (max-width:980px){.precios{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.precios{grid-template-columns:1fr}}
+
+/* Capturas */
+.tira{display:flex;gap:24px;overflow-x:auto;margin-right:calc(-1*var(--mx));padding-right:var(--mx)!important;scroll-snap-type:x mandatory;padding:8px 2px 24px;scrollbar-width:thin;scrollbar-color:var(--ink-2) transparent}
+.tira figure{flex:none;width:200px;scroll-snap-align:start;display:flex;flex-direction:column;gap:12px}
+.tira img{border-radius:22px;border:7px solid var(--phone);background:#fff;aspect-ratio:540/1199;width:100%;height:auto}
+.tira figcaption{font:400 20px/1.2 var(--hand);color:var(--ink)}
+.tira:focus-visible{outline-offset:6px}
+
+/* Origen */
+.origen .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
+.origen .cuerpo p{font-size:18px;color:var(--ink-2);max-width:60ch}
+.origen .cuerpo p+p{margin-top:16px}
+.hechos{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.hechos li{padding:18px 0;border-bottom:1.5px solid rgba(31,45,107,.14);display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;align-items:start}
+.hechos svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.hechos b{display:block;font-size:17.5px;color:var(--ink)}
+.hechos span{display:block;font-size:15.5px;color:var(--ink-2);margin-top:2px}
+@media (max-width:860px){.origen .wrap{grid-template-columns:1fr}}
+
+/* Descarga: recibo con renglones punteados */
+.descarga .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
+.pasos{list-style:none;counter-reset:p;margin:28px 0 0;padding:0}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;padding:10px 0;font-size:16.5px;color:var(--ink-2)}
+.pasos li::before{content:counter(p) ".";font:700 26px/24px var(--hand);color:var(--ink)}
+.recibo{background:#fff;border-radius:14px;padding:28px 28px 24px;box-shadow:0 1px 2px rgba(20,24,48,.12),0 24px 44px -26px rgba(20,24,48,.4)}
+.recibo h3{font:700 32px/1 var(--hand);color:var(--ink)}
+.recibo dl{margin:20px 0 0}
+.recibo .l{display:flex;align-items:baseline;gap:8px;padding:9px 0;font-size:16px}
+.recibo dt{color:var(--pencil);white-space:nowrap}
+.recibo .dots{flex:1;border-bottom:2px dotted rgba(31,45,107,.28);transform:translateY(-4px);min-width:16px}
+.recibo dd{margin:0;font-weight:700;color:var(--ink);text-align:right}
+.firma{margin-top:20px;padding-top:18px;border-top:1.5px dashed rgba(31,45,107,.25)}
+.firma p{font-size:14px;font-weight:700;color:var(--ink-2)}
+.firma code{display:block;margin-top:8px;font:500 13px/1.6 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;color:var(--ink);word-break:break-all;background:var(--paper);border-radius:8px;padding:10px 12px}
+.copiar{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:40px;font:700 15px/1 var(--sans);color:var(--orange);border-radius:6px}
+.copiar svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.copiar:hover{text-decoration:underline}
+.copiar:focus-visible{outline:2.5px solid var(--ink);outline-offset:3px}
+@media (max-width:860px){.descarga .wrap{grid-template-columns:1fr}.recibo{padding:24px 20px}}
+
+footer{border-top:2px solid var(--grid-strong);background:color-mix(in srgb,var(--paper) 70%,transparent)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding-top:28px;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));font-size:15px;color:var(--ink-2)}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}
+footer a{text-decoration:none;font-weight:600}
+footer a:hover{color:var(--ink);text-decoration:underline}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add("js")</script>
+<div class="sheet">
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#inicio"><img src="/img/icon.png" alt="" width="32" height="32">RicoPan</a>
+    <nav class="links" aria-label="Secciones">
+      <a href="#dia" data-i18n="nav.day">Cómo funciona</a>
+      <a href="#capturas" data-i18n="nav.shots">Capturas</a>
+      <a href="#descargar" data-i18n="nav.download">Descargar</a>
+      <a href="https://github.com/y0ner/RicoPan">GitHub</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button id="lang-es" type="button" aria-pressed="true">ES</button>
+      <button id="lang-en" type="button" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="hero" style="padding:0">
+    <div class="wrap">
+      <div>
+        <h1 data-i18n="hero.title">Adiós a la libreta.</h1>
+        <p class="lead" data-i18n-html="hero.lead">RicoPan es una app Android para llevar una panadería de barrio: lo que se horneó, lo que llevó cada vendedor, lo que devolvió, lo que debe y lo que se gastó. <b>Y las cuentas cuadran.</b></p>
+
+        <div class="cuenta" aria-label="Cuenta del día">
+          <div class="row"><span data-i18n="c.casa">Ventas en la casa</span><span class="num" data-i18n="c.casa.v">$128.000</span></div>
+          <div class="row"><span data-i18n="c.vend">Vendedores, ya liquidados</span><span class="num" data-i18n="c.vend.v">$164.000</span></div>
+          <div class="row menos"><span data-i18n="c.gasto">Bolsas de empaque</span><span class="num" data-i18n="c.gasto.v">−$28.000</span></div>
+          <div class="row total"><span data-i18n="c.total">Balance de hoy</span><span class="amt num"><span data-i18n="c.total.v">$264.000</span><svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M1 5 C 30 3, 70 6, 99 4"/><path pathLength="1" d="M3 11 C 35 9, 65 12, 97 10"/></svg></span></div>
+          <span class="src" data-i18n="c.src">Cuenta de la panadería de prueba que trae la app.</span>
+        </div>
+
+        <div class="cta">
+          <a class="btn big" href="https://github.com/y0ner/RicoPan/releases/latest/download/ricopan-v1.0.0.apk">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg><span class="two"><span data-i18n="cta.download">Descargar APK</span><small data-i18n="cta.size">v1.0.0 · 4,9 MB</small></span></a>
+          <a class="ink-link" href="https://github.com/y0ner/RicoPan">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.4-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.3 5.8 2.6 5.8 2.6a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span data-i18n="cta.source">Ver el código</span></a>
+        </div>
+        <p class="meta"><span>Android 7.0+</span><span data-i18n="meta.offline">Sin internet ni cuentas</span><span>MIT</span></p>
+      </div>
+
+      <div class="stage">
+        <p class="nota" aria-hidden="true"><span data-i18n="hero.note">lo mismo, en la app</span>
+          <svg viewBox="0 0 120 74"><path pathLength="1" d="M6 6 C 30 52, 70 66, 112 52 M112 52 l-14 -2 M112 52 l-8 11"/></svg></p>
+        <div class="phone"><img src="/img/reporte.webp" width="540" height="1199" alt="Pantalla Reporte del negocio de RicoPan: balance neto de $264.000 con 108 unidades vendidas, ingresos de $292.000 entre la casa y los vendedores y $28.000 en gastos." data-i18n-alt="hero.alt"></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="dia">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-i18n="day.title">El día de una panadería, en una sola línea</h2>
+        <p data-i18n="day.lead">Los vendedores se llevan el pan en la mañana y en la tarde devuelven lo que no vendieron. RicoPan sigue esa rutina tal cual, por categoría de precio.</p>
+      </div>
+      <ol class="dia" style="list-style:none;margin:0;padding-top:0;padding-bottom:0">
+        <li class="paso"><span class="cuando" data-i18n="d1.when">Mañana</span><span class="punto" aria-hidden="true"></span>
+          <h3 data-i18n="d1.t" data-when="Mañana">Entregar a los vendedores</h3><p data-i18n="d1.d">Cuántos panes de $1.600, $2.000 y $4.000 se llevó cada uno.</p>
+          <figure class="mini"><img src="/img/entregar.webp" width="540" height="1199" loading="lazy" alt="Pantalla Entregar: paquetes entregados a un vendedor por categoría de precio." data-i18n-alt="d1.alt"></figure></li>
+        <li class="paso"><span class="cuando" data-i18n="d2.when">Tarde</span><span class="punto" aria-hidden="true"></span>
+          <h3 data-i18n="d2.t" data-when="Tarde">Recibir y liquidar</h3><p data-i18n="d2.d">Lo devuelto se descuenta y la planilla queda en la libreta de cada vendedor.</p>
+          <figure class="mini"><img src="/img/libreta.webp" width="540" height="1199" loading="lazy" alt="Pantalla Libreta: historial de entregas por vendedor con planillas pendientes." data-i18n-alt="d2.alt"></figure></li>
+        <li class="paso"><span class="cuando" data-i18n="d3.when">Cuando toque</span><span class="punto" aria-hidden="true"></span>
+          <h3 data-i18n="d3.t" data-when="Cuando toque">Deudas y abonos</h3><p data-i18n="d3.d">Préstamos y abonos con su nota; el saldo de cada vendedor siempre a la vista.</p>
+          <figure class="mini"><img src="/img/deudas.webp" width="540" height="1199" loading="lazy" alt="Pantalla Deudas y abonos: saldo pendiente de cada vendedor." data-i18n-alt="d3.alt"></figure></li>
+        <li class="paso"><span class="cuando" data-i18n="d4.when">Al cierre</span><span class="punto" aria-hidden="true"></span>
+          <h3 data-i18n="d4.t" data-when="Al cierre">Reporte en PDF</h3><p data-i18n="d4.d">La producción del día en un PDF para guardar o mandar por WhatsApp.</p>
+          <figure class="mini"><img src="/img/produccion-pdf.webp" width="540" height="1199" loading="lazy" alt="Pantalla Reporte PDF: paquetes producidos hoy por cada pan." data-i18n-alt="d4.alt"></figure></li>
+      </ol>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="antes">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-i18n="ant.title">Lo que antes iba en el cuaderno</h2>
+      </div>
+      <div class="leyenda" aria-hidden="true"><span data-i18n="ant.before">Antes</span><span data-i18n="ant.now">En RicoPan</span></div>
+      <ol class="antes">
+        <li><span class="tachado" data-i18n="a1.o">Contar los paquetes a mano</span><span class="ahora"><b data-i18n="a1.t">Producido de hoy</b><span data-i18n="a1.d">Contador por pan, reporte en PDF y el promedio de cada día de la semana.</span></span></li>
+        <li><span class="tachado" data-i18n="a2.o">Sumar lo que llevó cada vendedor</span><span class="ahora"><b data-i18n="a2.t">Entregar y recibir</b><span data-i18n="a2.d">Entrega de la mañana, devoluciones de la tarde y el neto por pagar.</span></span></li>
+        <li><span class="tachado" data-i18n="a3.o">Apuntar quién debe y cuánto</span><span class="ahora"><b data-i18n="a3.t">Deudas y abonos</b><span data-i18n="a3.d">Saldo por vendedor que nunca queda en negativo.</span></span></li>
+        <li><span class="tachado" data-i18n="a4.o">La factura en un papelito</span><span class="ahora"><b data-i18n="a4.t">Ventas desde la casa</b><span data-i18n="a4.d">Se cuenta tocando las fotos de los panes y la factura sale a precio de vendedor o de tienda.</span></span></li>
+        <li><span class="tachado" data-i18n="a5.o">Los recibos de la harina sueltos</span><span class="ahora"><b data-i18n="a5.t">Gastos y proveedores</b><span data-i18n="a5.d">Compras pagadas o pendientes, historial e insumos con su mínimo.</span></span></li>
+        <li><span class="tachado" data-i18n="a6.o">Hacer cuentas al final del día</span><span class="ahora"><b data-i18n="a6.t">Reporte del negocio</b><span data-i18n="a6.d">Ingresos de la casa y de los vendedores, gastos y balance neto de cualquier fecha.</span></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="precios">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-i18n="pr.title">Panes de verdad, precios de barrio</h2>
+        <p data-i18n="pr.lead">La app viene con una panadería de prueba: 14 panes con foto, tres vendedores y dos semanas de movimiento. El primer precio es el del vendedor; el segundo, el de la tienda.</p>
+      </div>
+      <div class="precios">
+        <div class="cat"><h3><span>$1.600</span><small data-i18n="pr.tienda2000">tienda $2.000</small></h3><ul>
+          <li><img src="/img/pan-pandebono.webp" alt="" loading="lazy" width="48" height="48"><span>Pandebono</span><em>1.600 / 2.000</em></li>
+          <li><img src="/img/pan-almojabana.webp" alt="" loading="lazy" width="48" height="48"><span>Almojábana</span><em>1.600 / 2.000</em></li>
+          <li><img src="/img/pan-pandeyuca.webp" alt="" loading="lazy" width="48" height="48"><span>Pandeyuca</span><em>1.600 / 2.000</em></li>
+          <li><img src="/img/pan-pandequeso.webp" alt="" loading="lazy" width="48" height="48"><span>Pandequeso</span><em>1.600 / 2.000</em></li>
+          <li><img src="/img/pan-mogolla.webp" alt="" loading="lazy" width="48" height="48"><span>Mogolla</span><em>1.600 / 2.000</em></li>
+          <li><img src="/img/pan-pan-de-leche.webp" alt="" loading="lazy" width="48" height="48"><span>Pan de leche</span><em>1.600 / 2.000</em></li>
+        </ul></div>
+        <div class="cat"><h3><span>$2.000</span><small data-i18n="pr.tienda2500">tienda $2.500</small></h3><ul>
+          <li><img src="/img/pan-roscon-bocadillo.webp" alt="" loading="lazy" width="48" height="48"><span>Roscón de bocadillo</span><em>2.000 / 2.500</em></li>
+          <li><img src="/img/pan-croissant.webp" alt="" loading="lazy" width="48" height="48"><span>Croissant</span><em>2.000 / 2.500</em></li>
+          <li><img src="/img/pan-pan-frances.webp" alt="" loading="lazy" width="48" height="48"><span>Pan francés</span><em>2.000 / 2.500</em></li>
+          <li><img src="/img/pan-pan-de-coco.webp" alt="" loading="lazy" width="48" height="48"><span>Pan de coco</span><em>2.000 / 2.500</em></li>
+        </ul></div>
+        <div class="cat"><h3><span>$4.000</span><small data-i18n="pr.tienda5000">tienda $5.000</small></h3><ul>
+          <li><img src="/img/pan-croissant-chocolate.webp" alt="" loading="lazy" width="48" height="48"><span>Croissant de chocolate</span><em>4.000 / 5.000</em></li>
+          <li><img src="/img/pan-rollo-canela.webp" alt="" loading="lazy" width="48" height="48"><span>Rollo de canela</span><em>4.000 / 5.000</em></li>
+          <li><img src="/img/pan-pan-trenzado.webp" alt="" loading="lazy" width="48" height="48"><span>Pan trenzado</span><em>4.000 / 5.000</em></li>
+          <li><img src="/img/pan-galletas-mantequilla.webp" alt="" loading="lazy" width="48" height="48"><span data-i18n="pr.galletas">Galletas de mantequilla</span><em>4.000 / 5.000</em></li>
+        </ul></div>
+      </div>
+      <p class="creditos"><span data-i18n="pr.cred">Fotos de Wikimedia Commons (CC BY, CC BY-SA y CC0).</span> <a href="https://github.com/y0ner/RicoPan/blob/main/public/img/CREDITOS.md" data-i18n="pr.credlink">Ver autores y licencias</a></p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="capturas">
+    <div class="wrap">
+      <div class="head"><h2 data-i18n="gal.title">Así se ve en el celular</h2></div>
+      <div class="tira" tabindex="0" role="region" aria-label="Capturas de RicoPan" data-i18n-aria="gal.aria">
+        <figure><img src="/img/reporte.webp" width="540" height="1199" loading="lazy" alt="Reporte del negocio" data-i18n-alt="g1"><figcaption data-i18n="g1">Reporte del negocio</figcaption></figure>
+        <figure><img src="/img/casa-contar.webp" width="540" height="1199" loading="lazy" alt="Contar ventas de la casa" data-i18n-alt="g2"><figcaption data-i18n="g2">Contar ventas de la casa</figcaption></figure>
+        <figure><img src="/img/casa-factura.webp" width="540" height="1199" loading="lazy" alt="Factura" data-i18n-alt="g3"><figcaption data-i18n="g3">Factura</figcaption></figure>
+        <figure><img src="/img/hoy.webp" width="540" height="1199" loading="lazy" alt="Ventas de hoy" data-i18n-alt="g4"><figcaption data-i18n="g4">Ventas de hoy</figcaption></figure>
+        <figure><img src="/img/produccion-analiticas.webp" width="540" height="1199" loading="lazy" alt="Analíticas de producción" data-i18n-alt="g5"><figcaption data-i18n="g5">Analíticas de producción</figcaption></figure>
+        <figure><img src="/img/entregar.webp" width="540" height="1199" loading="lazy" alt="Entregar a vendedores" data-i18n-alt="g6"><figcaption data-i18n="g6">Entregar a vendedores</figcaption></figure>
+        <figure><img src="/img/deudas.webp" width="540" height="1199" loading="lazy" alt="Deudas y abonos" data-i18n-alt="g7"><figcaption data-i18n="g7">Deudas y abonos</figcaption></figure>
+        <figure><img src="/img/libreta.webp" width="540" height="1199" loading="lazy" alt="Libreta de ventas" data-i18n-alt="g8"><figcaption data-i18n="g8">Libreta de ventas</figcaption></figure>
+        <figure><img src="/img/catalogo.webp" width="540" height="1199" loading="lazy" alt="Catálogo de panes" data-i18n-alt="g9"><figcaption data-i18n="g9">Catálogo de panes</figcaption></figure>
+        <figure><img src="/img/gastos-historial.webp" width="540" height="1199" loading="lazy" alt="Gastos y proveedores" data-i18n-alt="g10"><figcaption data-i18n="g10">Gastos y proveedores</figcaption></figure>
+        <figure><img src="/img/menu.webp" width="540" height="1199" loading="lazy" alt="Menú de módulos" data-i18n-alt="g11"><figcaption data-i18n="g11">Menú de módulos</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="origen" id="origen">
+    <div class="wrap">
+      <div class="cuerpo">
+        <div class="head" style="margin-bottom:24px"><h2 data-i18n="or.title">Hecha para una panadería de verdad</h2></div>
+        <p data-i18n="or.p1">RicoPan nació para el control diario de una panadería familiar en Colombia, donde reemplazó el cuaderno de cuentas. Por eso piensa como piensa una panadería: precios por categoría, vendedores que se llevan el pan en la mañana y deudas que se pagan por abonos.</p>
+        <p data-i18n="or.p2">Esa panadería ya no la usa, así que el proyecto quedó abierto para quien lo necesite. Los datos que trae son de prueba: ningún nombre ni cifra es real.</p>
+      </div>
+      <ul class="hechos">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b data-i18n="h1.t">Funciona sin internet</b><span data-i18n="h1.d">Todo se guarda en el teléfono. No pide cuenta ni muestra anuncios.</span></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b data-i18n="h2.t">Código abierto, licencia MIT</b><span data-i18n="h2.d">React 19 y Capacitor 8; cualquiera puede revisarlo, cambiarlo y compilar su propia APK.</span></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b data-i18n="h3.t">Supabase, solo si lo quieres</b><span data-i18n="h3.d">Para sincronizar varios celulares trae un esquema con acceso cerrado (RLS) que cada quien monta en su propio proyecto.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="descarga" id="descargar">
+    <div class="wrap">
+      <div>
+        <div class="head" style="margin-bottom:0">
+          <h2 data-i18n="dl.title">Pruébala en tu celular</h2>
+          <p data-i18n="dl.lead">La APK abre directo en la panadería de prueba. Desde el menú, «Restaurar datos de prueba» la deja como nueva.</p>
+        </div>
+        <ol class="pasos">
+          <li data-i18n="s1">Descarga la APK desde GitHub.</li>
+          <li data-i18n="s2">Ábrela y, si Android lo pide, permite instalar apps de esta fuente.</li>
+          <li data-i18n="s3">Abre RicoPan: ya trae panes, vendedores y dos semanas de cuentas.</li>
+        </ol>
+        <div class="cta">
+          <a class="btn" href="https://github.com/y0ner/RicoPan/releases/latest/download/ricopan-v1.0.0.apk">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg><span data-i18n="cta.download">Descargar APK</span></a>
+          <a class="ink-link" href="https://github.com/y0ner/RicoPan/releases" data-i18n="dl.notes">Notas de la versión</a>
+        </div>
+      </div>
+      <div class="recibo">
+        <h3>RicoPan 1.0.0</h3>
+        <dl>
+          <div class="l"><dt data-i18n="sp.ver">Versión</dt><span class="dots"></span><dd>1.0.0</dd></div>
+          <div class="l"><dt data-i18n="sp.date">Publicada</dt><span class="dots"></span><dd data-i18n="sp.dateval">3 dic 2026</dd></div>
+          <div class="l"><dt data-i18n="sp.size">Tamaño</dt><span class="dots"></span><dd data-i18n="sp.sizeval">4,9 MB</dd></div>
+          <div class="l"><dt data-i18n="sp.req">Requiere</dt><span class="dots"></span><dd>Android 7.0+</dd></div>
+          <div class="l"><dt data-i18n="sp.perm">Permisos</dt><span class="dots"></span><dd data-i18n="sp.permval">Solo internet</dd></div>
+          <div class="l"><dt data-i18n="sp.lic">Licencia</dt><span class="dots"></span><dd>MIT</dd></div>
+        </dl>
+        <div class="firma">
+          <p data-i18n="sp.cert">Certificado de firma (SHA-256)</p>
+          <code id="sha">24:E3:AB:8F:A3:DC:48:86:E3:EC:51:5D:76:C2:26:A2:50:52:6B:69:9A:04:21:E6:18:62:86:6A:54:86:61:44</code>
+          <button class="copiar" id="copiar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span id="copiar-txt" data-i18n="sp.copy">Copiar</span></button>
+          <span id="copiado" class="sr-only" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-i18n="ft.made">RicoPan · hecho por y0ner · licencia MIT</span>
+    <nav aria-label="Enlaces"><a href="https://github.com/y0ner/RicoPan">GitHub</a><a href="https://github.com/y0ner/RicoPan/releases" data-i18n="ft.rel">Versiones</a><a href="https://github.com/y0ner/RicoPan/blob/main/LICENSE" data-i18n="ft.lic">Licencia</a><a href="https://github.com/y0ner/RicoPan/blob/main/public/img/CREDITOS.md" data-i18n="ft.cred">Créditos de fotos</a></nav>
+  </div>
+</footer>
+</div>
+
+<script>
+const EN = {
+  "nav.day":"How it works","nav.shots":"Screenshots","nav.download":"Download",
+  "hero.title":"Goodbye, notebook.",
+  "hero.lead":"RicoPan is an Android app for running a neighborhood bakery: what was baked, what each vendor took, what came back, who owes what and what was spent. <b>And the numbers add up.</b>",
+  "c.casa":"Sales at the house","c.casa.v":"$128.000","c.vend":"Vendors, settled","c.vend.v":"$164.000","c.gasto":"Packaging bags","c.gasto.v":"−$28.000",
+  "c.total":"Today’s balance","c.total.v":"$264.000","c.src":"Sample bakery that ships with the app. Colombian pesos.",
+  "cta.download":"Download APK","cta.source":"View the code","meta.offline":"No internet, no account",
+  "hero.note":"same thing, in the app",
+  "hero.alt":"RicoPan Business report screen: net balance of $264.000 with 108 units sold, $292.000 income from the house and vendors and $28.000 in expenses.",
+  "day.title":"A bakery’s day, on a single line",
+  "day.lead":"Vendors take bread in the morning and bring back what they didn’t sell in the afternoon. RicoPan follows that routine as it is, by price category.",
+  "d1.when":"Morning","d1.t":"Deliver to vendors","d1.d":"How many $1.600, $2.000 and $4.000 breads each one took.","d1.alt":"Deliver screen: packages handed to a vendor by price category.",
+  "d2.when":"Afternoon","d2.t":"Receive and settle","d2.d":"Returns are deducted and the sheet is kept in each vendor’s ledger.","d2.alt":"Ledger screen: delivery history per vendor with pending sheets.",
+  "d3.when":"Whenever","d3.t":"Debts and payments","d3.d":"Loans and payments with a note; each vendor’s balance always in sight.","d3.alt":"Debts screen: outstanding balance for each vendor.",
+  "d4.when":"Closing","d4.t":"PDF report","d4.d":"The day’s production as a PDF to save or send on WhatsApp.","d4.alt":"PDF report screen: packages produced today for each bread.",
+  "ant.title":"What used to go in the notebook","ant.before":"Before","ant.now":"In RicoPan",
+  "a1.o":"Counting packages by hand","a1.t":"Today’s production","a1.d":"A counter per bread, a PDF report and the average for each weekday.",
+  "a2.o":"Adding up what each vendor took","a2.t":"Deliver and receive","a2.d":"Morning delivery, afternoon returns and the net amount due.",
+  "a3.o":"Writing down who owes what","a3.t":"Debts and payments","a3.d":"A balance per vendor that never goes negative.",
+  "a4.o":"The invoice on a scrap of paper","a4.t":"Sales from the house","a4.d":"Count by tapping the bread photos; the invoice uses vendor or shop prices.",
+  "a5.o":"Flour receipts all over the place","a5.t":"Expenses and suppliers","a5.d":"Paid or pending purchases, history, and supplies with their minimum stock.",
+  "a6.o":"Doing the math at closing time","a6.t":"Business report","a6.d":"Income from the house and vendors, expenses and net balance for any date.",
+  "pr.title":"Real bread, neighborhood prices",
+  "pr.lead":"The app ships with a sample bakery: 14 breads with photos, three vendors and two weeks of activity. The first price is the vendor’s; the second, the shop’s.",
+  "pr.tienda2000":"shop $2.000","pr.tienda2500":"shop $2.500","pr.tienda5000":"shop $5.000","pr.galletas":"Butter cookies",
+  "pr.cred":"Photos from Wikimedia Commons (CC BY, CC BY-SA and CC0).","pr.credlink":"See authors and licenses",
+  "gal.title":"How it looks on a phone","gal.aria":"RicoPan screenshots",
+  "g1":"Business report","g2":"Counting house sales","g3":"Invoice","g4":"Today’s sales","g5":"Production analytics","g6":"Deliver to vendors","g7":"Debts and payments","g8":"Sales ledger","g9":"Bread catalog","g10":"Expenses and suppliers","g11":"Module menu",
+  "or.title":"Made for a real bakery",
+  "or.p1":"RicoPan was built for the daily bookkeeping of a family bakery in Colombia, where it replaced the paper notebook. That’s why it thinks like a bakery: prices by category, vendors who take bread in the morning, and debts paid off in installments.",
+  "or.p2":"That bakery no longer uses it, so the project is now open to anyone who needs it. The data it ships with is sample data: no name or figure is real.",
+  "h1.t":"Works offline","h1.d":"Everything is stored on the phone. No account, no ads.",
+  "h2.t":"Open source, MIT license","h2.d":"React 19 and Capacitor 8; anyone can review it, change it and build their own APK.",
+  "h3.t":"Supabase, only if you want it","h3.d":"To sync several phones it includes a closed-access schema (RLS) you set up in your own project.",
+  "dl.title":"Try it on your phone","dl.lead":"The APK opens straight into the sample bakery. From the menu, “Restaurar datos de prueba” (restore sample data) resets it.",
+  "s1":"Download the APK from GitHub.","s2":"Open it and, if Android asks, allow installs from this source.","s3":"Open RicoPan: breads, vendors and two weeks of records are already there.",
+  "dl.notes":"Release notes","sp.ver":"Version","sp.date":"Released","sp.dateval":"Dec 3, 2026","sp.size":"Size","sp.sizeval":"4,9 MB","cta.size":"v1.0.0 · 4,9 MB","sp.req":"Requires","sp.perm":"Permissions","sp.permval":"Internet only","sp.lic":"License",
+  "sp.cert":"Signing certificate (SHA-256)","sp.copy":"Copy",
+  "ft.made":"RicoPan · made by y0ner · MIT license","ft.rel":"Releases","ft.lic":"License","ft.cred":"Photo credits"
+};
+const WHEN_EN={d1:"Morning",d2:"Afternoon",d3:"Whenever",d4:"Closing"};
+const txt = [...document.querySelectorAll("[data-i18n]")];
+const htm = [...document.querySelectorAll("[data-i18n-html]")];
+const alt = [...document.querySelectorAll("[data-i18n-alt]")];
+const aria = [...document.querySelectorAll("[data-i18n-aria]")];
+const ES = {
+  txt: Object.fromEntries(txt.map(n => [n.dataset.i18n, n.textContent])),
+  htm: Object.fromEntries(htm.map(n => [n.dataset.i18nHtml, n.innerHTML])),
+  alt: Object.fromEntries(alt.map(n => [n.dataset.i18nAlt, n.alt])),
+  aria: Object.fromEntries(aria.map(n => [n.dataset.i18nAria, n.getAttribute("aria-label")]))
+};
+function setLang(lang){
+  const en = lang === "en";
+  txt.forEach(n => { const v = en ? EN[n.dataset.i18n] : ES.txt[n.dataset.i18n]; if (v) n.textContent = v; });
+  htm.forEach(n => { const v = en ? EN[n.dataset.i18nHtml] : ES.htm[n.dataset.i18nHtml]; if (v) n.innerHTML = v; });
+  alt.forEach(n => { const v = en ? EN[n.dataset.i18nAlt] : ES.alt[n.dataset.i18nAlt]; if (v) n.alt = v; });
+  aria.forEach(n => { const v = en ? EN[n.dataset.i18nAria] : ES.aria[n.dataset.i18nAria]; if (v) n.setAttribute("aria-label", v); });
+  document.querySelectorAll("h3[data-when]").forEach(h => { const k = h.dataset.i18n.split(".")[0]; if (!h.dataset.whenEs) h.dataset.whenEs = h.dataset.when; h.dataset.when = en ? WHEN_EN[k] : h.dataset.whenEs; });
+  document.documentElement.lang = lang;
+  document.getElementById("lang-es").setAttribute("aria-pressed", String(!en));
+  document.getElementById("lang-en").setAttribute("aria-pressed", String(en));
+  try { localStorage.setItem("ricopan-lang", lang); } catch (e) {}
+}
+document.getElementById("lang-es").addEventListener("click", () => setLang("es"));
+document.getElementById("lang-en").addEventListener("click", () => setLang("en"));
+let saved = null; try { saved = localStorage.getItem("ricopan-lang"); } catch (e) {}
+setLang(saved || ((navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en"));
+
+document.getElementById("copiar").addEventListener("click", async () => {
+  const code = document.getElementById("sha"), label = document.getElementById("copiar-txt"), live = document.getElementById("copiado");
+  const en = document.documentElement.lang === "en";
+  try {
+    await navigator.clipboard.writeText(code.textContent.trim());
+    label.textContent = en ? "Copied" : "Copiado"; live.textContent = label.textContent;
+  } catch (e) {
+    const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    label.textContent = en ? "Selected: press Ctrl+C" : "Seleccionado: usa Ctrl+C"; live.textContent = label.textContent;
+  }
+  setTimeout(() => { label.textContent = en ? EN["sp.copy"] : ES.txt["sp.copy"]; }, 2400);
+});
+</script>
+</body>
+</html>
