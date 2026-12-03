@@ -1,6 +1,37 @@
 import { describe, it, expect, vi } from 'vitest'
 import { crearClienteLocal } from './localSupabase'
-import { crearSemilla } from '../demo/semilla'
+// Semilla mínima y fija solo para estas pruebas: el cliente no debe depender
+// de los datos de la demostración (src/demo/semilla.js), que cambian.
+const fechaISO = (d) => {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const dia = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${dia}`
+}
+
+function crearSemilla(hoy = new Date()) {
+  const vendedor = { id: '00000000-0000-4000-8000-000000000001', nombre: 'Vendedor de prueba', created_at: hoy.toISOString(), draft: null, draft_saved_at: null }
+  const pan = { id: '00000000-0000-4000-8000-000000000101', nombre: 'Pan de prueba', precio_unitario: 1600, imagen_base64: null, created_at: hoy.toISOString() }
+  return {
+    tablas: {
+      vendedores: [vendedor],
+      panes: [pan],
+      ventas_diarias: [],
+      inventario_insumos: [],
+      gastos: [],
+      produccion_diaria: [{ id: '00000000-0000-4000-8000-000000000201', pan_id: pan.id, cantidad: 10, fecha: fechaISO(hoy) }],
+      vendedor_deliveries: [],
+      vendedor_transactions: [],
+      vendedor_abonos_deuda: [],
+      vendedor_deudas: [],
+      ventas_casa: []
+    },
+    claves: {
+      [`ricopan_bread_meta_${pan.id}`]: JSON.stringify({ priceStore: 2000, photo: null })
+    }
+  }
+}
+
 
 const FECHA_FIJA = new Date(2026, 11, 3, 9, 30, 0)
 const FECHA_HOY_STR = '2026-12-03'
