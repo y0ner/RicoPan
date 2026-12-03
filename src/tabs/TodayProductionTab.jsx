@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useRicoPan } from '../context/RicoPanContext'
 import { jsPDF } from 'jspdf'
+import { esNativo, compartirArchivo } from '../lib/nativo'
 
 export default function TodayProductionTab() {
   const {
@@ -269,15 +270,25 @@ export default function TodayProductionTab() {
     doc.setFont("helvetica", "italic")
     doc.setFontSize(8)
     doc.setTextColor(168, 162, 158)
-    doc.text("Documento generado en RicoPan PWA de control familiar.", 20, 285)
+    doc.text("Generado con RicoPan.", 20, 285)
     
     return doc
   }
 
-  const handleDownloadPDF = () => {
+  const handleDownloadPDF = async () => {
     try {
       const doc = generatePDF()
-      doc.save(`RicoPan_Produccion_${today}.pdf`)
+      const nombre = `RicoPan_Produccion_${today}.pdf`
+      if (esNativo()) {
+        await compartirArchivo({
+          blob: doc.output('blob'),
+          nombre,
+          titulo: 'Reporte de Producción RicoPan',
+          texto: `Reporte de producción RicoPan del ${formatFechaLarga()}`
+        })
+      } else {
+        doc.save(nombre)
+      }
     } catch (e) {
       alert("Error al generar PDF: " + e.message)
     }
@@ -299,39 +310,39 @@ export default function TodayProductionTab() {
     })
     
     reportText += `\n*Total Producido:* *${totalQty} paquetes*\n`
-    reportText += `_Generado digitalmente desde RicoPan PWA_`
+    reportText += `_Generado con RicoPan_`
     
     try {
       const doc = generatePDF()
-      const pdfBlob = doc.output('blob')
-      const fileName = `RicoPan_Produccion_${today}.pdf`
-      const file = new File([pdfBlob], fileName, { type: 'application/pdf' })
-      
-      // Attempt file share
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: 'Reporte de Producción RicoPan',
-          text: `Reporte de producción RicoPan del ${formatFechaLarga()}`
-        })
-      } else {
-        throw new Error("El navegador no soporta compartir archivos PDF directamente.")
-      }
+      const compartido = await compartirArchivo({
+        blob: doc.output('blob'),
+        nombre: `RicoPan_Produccion_${today}.pdf`,
+        titulo: 'Reporte de Producción RicoPan',
+        texto: `Reporte de producción RicoPan del ${formatFechaLarga()}`
+      })
+      if (compartido || esNativo()) return
     } catch (err) {
-      // Fallback: share formatted text via Web Share API or WhatsApp API
-      const encodedText = encodeURIComponent(reportText)
-      const whatsappUrl = `https://api.whatsapp.com/send?text=${encodedText}`
-      
-      if (navigator.share) {
-        navigator.share({
-          title: 'Reporte de Producción RicoPan',
-          text: reportText
-        }).catch(() => {
-          window.open(whatsappUrl, '_blank')
-        })
-      } else {
-        window.open(whatsappUrl, '_blank')
+      if (esNativo()) {
+        alert("Error al compartir reporte: " + err.message)
+        return
       }
+      console.warn('No se pudo compartir el archivo PDF, usando texto alternativo:', err)
+    }
+
+    // Fallback en web: share formatted text via Web Share API or WhatsApp API
+    const encodedText = encodeURIComponent(reportText)
+    const whatsappUrl = `https://api.whatsapp.com/send?text=${encodedText}`
+    
+    if (navigator.share) {
+      navigator.share({
+        title: 'Reporte de Producción RicoPan',
+        text: reportText
+      }).catch((err) => {
+        console.warn('Error al compartir texto con Web Share API, abriendo WhatsApp:', err)
+        window.open(whatsappUrl, '_blank')
+      })
+    } else {
+      window.open(whatsappUrl, '_blank')
     }
   }
 
