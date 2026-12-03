@@ -13,6 +13,7 @@ import ExpensesTab from './tabs/ExpensesTab'
 import TodayProductionTab from './tabs/TodayProductionTab'
 import LibretaTab from './tabs/LibretaTab'
 import OfflineBanner from './components/OfflineBanner'
+import { esNativo } from './lib/nativo'
 
 function AppContent() {
   const {
@@ -40,7 +41,7 @@ function AppContent() {
   }
 
   // VISTA 2: Pantalla de instalación
-  if (showInstallScreen && !session) {
+  if (showInstallScreen && !session && !esNativo()) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-100 text-stone-800 font-sans antialiased flex items-center justify-center p-4 animate-fade-in duration-300">
         <div className="bg-white/90 backdrop-blur-md p-6 rounded-3xl border border-amber-100 shadow-2xl max-w-sm w-full space-y-6 relative animate-fade-in">
@@ -138,8 +139,8 @@ function AppContent() {
             <div className="flex justify-center mb-1">
               <div className="w-20 h-20 bg-white rounded-2xl shadow-3xs flex items-center justify-center overflow-hidden p-1.5">
                 <img 
-                  src="/real_croissant.jpg" 
-                  alt="Croissant" 
+                  src="/img/pan-portada.jpg" 
+                  alt="Pan recién horneado" 
                   className="w-full h-full object-contain mix-blend-multiply brightness-[1.04]"
                 />
               </div>
@@ -226,12 +227,14 @@ function AppContent() {
           </form>
         </div>
 
-        <button 
-          onClick={() => setShowInstallScreen(true)}
-          className="text-xs text-orange-700 hover:text-orange-950 font-black transition-all bg-white/60 hover:bg-white/80 px-5 py-3 rounded-full border border-orange-100/50 shadow-2xs cursor-pointer flex items-center gap-1.5 backdrop-blur-md relative z-10 hover:scale-[1.01]"
-        >
-          <span>📲</span> Instalar RicoPan en este Celular
-        </button>
+        {!esNativo() && (
+          <button 
+            onClick={() => setShowInstallScreen(true)}
+            className="text-xs text-orange-700 hover:text-orange-950 font-black transition-all bg-white/60 hover:bg-white/80 px-5 py-3 rounded-full border border-orange-100/50 shadow-2xs cursor-pointer flex items-center gap-1.5 backdrop-blur-md relative z-10 hover:scale-[1.01]"
+          >
+            <span>📲</span> Instalar RicoPan en este Celular
+          </button>
+        )}
 
       </div>
     )

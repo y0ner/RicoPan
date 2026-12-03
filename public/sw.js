@@ -148,7 +148,7 @@ const APP_SHELL = [
   '/icon-192.png',
   '/icon-512.png',
   '/icon-512-maskable.png',
-  '/real_croissant.jpg'
+  '/img/pan-portada.jpg'
 ]
 
 // Forzar activación inmediata del SW cuando hay una versión nueva
@@ -223,7 +223,7 @@ self.addEventListener('fetch', (event) => {
         .catch(() => {
           // Si falla todo, devolver un fallback genérico para imágenes
           if (request.destination === 'image') {
-            return caches.match('/real_croissant.jpg')
+            return caches.match('/img/pan-portada.jpg')
           }
           return new Response('Recurso no disponible offline.', { status: 503 })
         })

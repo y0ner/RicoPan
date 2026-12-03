@@ -2030,7 +2030,7 @@ export function RicoPanProvider({ children }) {
       id: `ab_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       vendedor_id: selectedVendedorId,
       monto,
-      tipo: directMovementType,
+      tipo: directMovementType === 'abono' ? 'abono' : 'prestamo', // el esquema solo admite abono | prestamo
       fecha: getTodayDateString(),
       nota: directAbonoNote.trim() || (directMovementType === 'abono' ? 'Abono directo a deuda' : 'Préstamo / Cargo adicional'),
       timestamp: new Date().toISOString()
