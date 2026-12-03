@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">RicoPan</string>
+    <string name="title_activity_main">RicoPan</string>
+    <string name="package_name">com.y0ner.ricopan</string>
+    <string name="custom_url_scheme">com.y0ner.ricopan</string>
+</resources>

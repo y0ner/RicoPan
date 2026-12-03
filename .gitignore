@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# APK compiladas
+dist-apk/
+# Variables de entorno (Supabase propio)
+.env
+.env.*
+!.env.example

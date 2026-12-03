@@ -1,0 +1,8 @@
+{
+  "appId": "com.y0ner.ricopan",
+  "appName": "RicoPan",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}
