@@ -85,9 +85,9 @@ Current version: <strong>1.0.0</strong> &mdash; <a href="CHANGELOG.md">release n
 
 ## Description
 
-RicoPan is a mobile-first bakery management app designed to replace the paper ledger of a small neighborhood bakery. From a single phone, you can count daily production, ring up direct sales at the counter, dispatch and settle street sellers, track pending seller debts, log supply expenses, and review the day's net balance.
+RicoPan is a mobile-first bakery management app built for a real family bakery in Colombia, where it replaced the paper ledger in daily use. That bakery no longer uses it, so the project is now open source. From a single phone, you can count daily production, ring up direct sales at the counter, dispatch and settle street sellers, track pending seller debts, log supply expenses, and review the day's net balance.
 
-This public repository ships as a self-contained demo with fictitious data (14 traditional breads with real photos and 3 sample sellers: Carlos, Luz Marina, and Andrés). It installs as a standalone **Android APK** packaged with Capacitor 8 and also runs in any modern browser as a React 19 Progressive Web App (PWA).
+This public repository ships as a self-contained demo with fictitious data (14 traditional breads with real photos and 3 sample sellers: Carlos, Luz Marina, and Andrés). It installs as a standalone **Android APK** packaged with Capacitor 8 and also runs in any modern browser as a React 19 web app (`./run.sh web`).
 
 ## Features
 
@@ -130,7 +130,7 @@ This public repository ships as a self-contained demo with fictitious data (14 t
 3. If prompted, allow installation from unknown sources for your browser or file manager.
 4. Launch **RicoPan**. It opens straight into the preloaded sample bakery with no sign-in required.
 
-You can also use RicoPan in a desktop or mobile browser at [ricopan.vercel.app](https://ricopan.vercel.app) and install it as a PWA.
+The project website, [ricopan.vercel.app](https://ricopan.vercel.app), links to the same APK and shows its signing certificate.
 
 **Permissions:** the Android app declares only `android.permission.INTERNET`, which is used solely if you build your own copy connected to Supabase. Selecting or capturing a bread photo delegates to the system picker (`capture="environment"`), so no camera permission is requested.
 

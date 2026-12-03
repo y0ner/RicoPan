@@ -85,9 +85,9 @@ Versión actual: <strong>1.0.0</strong> &mdash; <a href="CHANGELOG.md">notas de 
 
 ## Descripción
 
-RicoPan nació para reemplazar el cuaderno de cuentas de una panadería familiar. Desde el celular permite contar la producción del día, registrar ventas directas en la casa, despachar y liquidar vendedores, llevar saldos de deudas y abonos, anotar gastos de insumos y consultar el balance neto diario.
+RicoPan nació para una panadería familiar real en Colombia, donde reemplazó el cuaderno de cuentas en el día a día. Esa panadería ya no la usa, así que el proyecto ahora es de código abierto. Desde el celular permite contar la producción del día, registrar ventas directas en la casa, despachar y liquidar vendedores, llevar saldos de deudas y abonos, anotar gastos de insumos y consultar el balance neto diario.
 
-Esta es la versión pública del proyecto, configurada con una panadería ficticia de demostración (14 panes con fotos reales y 3 vendedores de prueba: Carlos, Luz Marina y Andrés). Se instala como **APK nativa de Android** con Capacitor 8 y también funciona en el navegador como aplicación web React 19 instalable (PWA).
+Esta es la versión pública del proyecto, configurada con una panadería ficticia de demostración (14 panes con fotos reales y 3 vendedores de prueba: Carlos, Luz Marina y Andrés). Se instala como **APK nativa de Android** con Capacitor 8 y también funciona en el navegador como aplicación web React 19 (`./run.sh web`).
 
 ## Características
 
@@ -130,7 +130,7 @@ Esta es la versión pública del proyecto, configurada con una panadería fictic
 3. Si el sistema lo solicita, permite la instalación desde orígenes desconocidos para tu navegador o gestor de archivos.
 4. Abre **RicoPan**: inicia directamente en la panadería de prueba sin pedir usuario ni contraseña.
 
-También puedes usarla desde el navegador en [ricopan.vercel.app](https://ricopan.vercel.app) e instalarla como PWA.
+El sitio del proyecto, [ricopan.vercel.app](https://ricopan.vercel.app), enlaza la misma APK y muestra su certificado de firma.
 
 **Permisos:** la APK declara únicamente `android.permission.INTERNET`, que solo se utiliza si compilas tu propia copia conectada a Supabase. La cámara para la foto de un pan se abre mediante el selector del sistema (`capture="environment"`), por lo que no solicita permiso de cámara.
 
