@@ -40,6 +40,14 @@ export default function SalesTab() {
   // Ventas Totales Producidas Hoy
   const totalSalesToday = totalHomeSalesToday + totalSellersToday
 
+  // Unidades vendidas hoy (con la misma prioridad nube/local que el total en pesos)
+  const unidadesCasaHoy = todayHomeSalesList.reduce((acc, v) => acc + (parseInt(v.unidades) || 0), 0)
+  const unidadesVendedoresHoy = totalCloudSalesToday > 0
+    ? todayCloudSalesList.reduce((acc, s) => acc + Math.max(0, parseInt(s.sold) || 0), 0)
+    : todayLocalTxList.reduce((acc, t) => acc + Object.keys(t.entregas || {}).reduce(
+      (suma, cat) => suma + Math.max(0, (parseInt(t.entregas[cat]) || 0) - (parseInt(t.devoluciones?.[cat]) || 0)), 0), 0)
+  const unidadesVendidasHoy = unidadesCasaHoy + unidadesVendedoresHoy
+
   // Balance Neto del Negocio Hoy (Ganancias = Ventas - Gastos)
   const netEarningsToday = totalSalesToday - totalExpensesToday
 
@@ -67,7 +75,7 @@ export default function SalesTab() {
           <div className="min-w-0">
             <p className="text-[10px] font-bold text-orange-600 uppercase tracking-widest">Balance Neto</p>
             <p className="text-xs font-bold text-stone-400 mt-1">
-              {totalSalesToday} {totalSalesToday === 1 ? 'unidad vendida' : 'unidades vendidas'} · {todayExpensesList.length} {todayExpensesList.length === 1 ? 'gasto' : 'gastos'}
+              {unidadesVendidasHoy} {unidadesVendidasHoy === 1 ? 'unidad vendida' : 'unidades vendidas'} · {todayExpensesList.length} {todayExpensesList.length === 1 ? 'gasto' : 'gastos'}
             </p>
           </div>
           <p className={`text-2xl font-black ${netEarningsToday >= 0 ? 'text-orange-600' : 'text-rose-600'}`}>
