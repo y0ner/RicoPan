@@ -1,0 +1,16 @@
+RicoPan es una aplicación sencilla y sin conexión para administrar una panadería pequeña desde el celular. Pensada para reemplazar el cuaderno de cuentas, reúne en un solo lugar la producción diaria, las ventas directas, las entregas a vendedores, las deudas y los gastos.
+
+Modo demostración pública:
+Esta versión abre de inmediato con una panadería ficticia de prueba (14 panes con fotos reales, 3 vendedores y dos semanas de actividad) guardada únicamente en tu teléfono. Puedes modificar los datos y volver al estado inicial en cualquier momento con "Restaurar datos de prueba" en el menú.
+
+Funciones principales:
+- Reporte del negocio: balance neto del día, ingresos de casa y vendedores, egresos, unidades vendidas, ratio gasto/venta y selector de fecha.
+- Ventas desde la casa y factura: cuenta panes por foto, filtra por categoría de precio, consulta precio de vendedor y de tienda y guarda facturas detalladas.
+- Ventas de hoy: revisa cada factura del día con su hora, unidades y detalle.
+- Producido de hoy: registra paquetes producidos por pan, genera y comparte un reporte PDF desde el diálogo nativo de Android y consulta promedios por día de la semana y top 5 de panes.
+- Entregar y recibir a vendedores: anota entregas de la mañana por precio, liquida devoluciones, lleva el saldo de deudas, abonos y préstamos y consulta el historial en la Libreta.
+- Catálogo de panes: agrega, edita o elimina panes con foto desde cámara o galería y recorte cuadrado.
+- Gastos y proveedores: registra compras como pagadas o pendientes, consulta el historial y personaliza categorías de insumos.
+
+Privacidad y permisos:
+Todo se guarda localmente en tu teléfono, sin cuentas, telemetría ni internet. La app solo declara el permiso INTERNET para sincronización opcional con tu propio proyecto de Supabase.

@@ -1,0 +1,6 @@
+Initial release (v1.0.0):
+- Offline-first local storage with a preloaded 14-bread demo bakery and two weeks of activity.
+- Native PDF export and Android share sheet support for daily production reports.
+- Adaptive Android launcher icon and splash screen.
+- Optional closed-access Supabase schema with Row Level Security.
+- Fixes for daily sold-units totals, seller loan recording, and default seller selection.

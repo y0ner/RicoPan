@@ -1,0 +1,6 @@
+Versión inicial (1.0.0):
+- Almacenamiento local sin conexión con una panadería de prueba de 14 panes y dos semanas de actividad.
+- Exportación a PDF y diálogo nativo de compartir en Android para reportes de producción.
+- Ícono adaptable de Android y pantalla de inicio.
+- Migración opcional de Supabase con acceso cerrado por lista de miembros.
+- Correcciones en conteo de unidades vendidas, registro de préstamos y selección de vendedor.
